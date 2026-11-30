@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="Lovely Professional University">
+  <meta name="keywords" content="LPU, Lovely Professional University, Campus Bus, Transport Information System, Shuttle Map">
+  <meta name="description" content="Internal Campus Bus Transport Information System for Lovely Professional University (LPU) with interactive SVG campus map, route finder, and schedules.">
+  <title>LPU Campus Bus Transport Information System | Lovely Professional University</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1 class="brand-title">LPU Campus Shuttle App</h1>
+        <p class="brand-subtitle">
+          <abbr title="Lovely Professional University">LPU</abbr> Internal Shuttle Network &bull; Phagwara Campus (Blocks 1&ndash;58)
+        </p>
+      </div>
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <span><strong>4 Live Shuttles Active</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <nav aria-label="Main Campus Transport Navigation">
+    <div class="nav-container">
+      <div class="nav-links">
+        <a href="#map-section">Campus Map</a>
+        <a href="#routes-section">Bus Routes</a>
+        <a href="#directory-section">Block Directory</a>
+        <a href="#schedule-section">Timetable</a>
+        <a href="#planner-section">Trip Estimator</a>
+        <a href="#pass-section">Bus Pass &amp; Feedback</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="layout-grid">
+      <!-- Left Column: Interactive SVG Campus Map & Reference Photo -->
+      <section id="map-section">
+        <div class="section-title">
+          <h2>Interactive Campus Bus Map (SVG)</h2>
+          <span class="badge">Click Any Block Stop</span>
+        </div>
+        <p>Select a shuttle route below to highlight its path across the LPU campus road network, or click any block marker to view nearby departments and buses.</p>
+        <br>
+
+        <div class="filter-bar" id="map-route-buttons">
+          <button type="button" class="btn active" data-route="ALL">All Routes</button>
+          <button type="button" class="btn" data-route="R1">R1: Main Gate &harr; Engineering (56-58)</button>
+          <button type="button" class="btn" data-route="R2">R2: Girls Hostel &amp; Academic Loop</button>
+          <button type="button" class="btn" data-route="R3">R3: Apartments &amp; Admin Shuttle</button>
+          <button type="button" class="btn" data-route="R4">R4: Boys Hostel &amp; Polytechnic</button>
+        </div>
+
+        <div class="fleet-strip" id="live-fleet-strip">
+          <div class="fleet-card"><strong>Shuttle B1 (Route R1)</strong><br><span id="fleet-pos-R1">Near Block 13-15</span><br><span class="fleet-eta">ETA: 2 mins</span></div>
+          <div class="fleet-card"><strong>Shuttle B2 (Route R2)</strong><br><span id="fleet-pos-R2">Near Girls Hostel 9-12</span><br><span class="fleet-eta">ETA: 3 mins</span></div>
+          <div class="fleet-card"><strong>Shuttle B3 (Route R3)</strong><br><span id="fleet-pos-R3">Near Admin 29-32</span><br><span class="fleet-eta">ETA: 4 mins</span></div>
+          <div class="fleet-card"><strong>Shuttle B4 (Route R4)</strong><br><span id="fleet-pos-R4">Near Boys Hostel 45-52</span><br><span class="fleet-eta">ETA: 5 mins</span></div>
+        </div>
+        <div class="svg-map-wrapper">
+          <svg id="campus-svg" viewBox="0 0 900 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive LPU Campus Bus Route Map">
+            <!-- Garden / Ground Areas (Green from map legend) -->
+            <rect x="0" y="0" width="900" height="520" fill="#fef9c3" />
+            <rect x="40" y="30" width="230" height="120" rx="10" fill="#4ade80" opacity="0.65" />
+            <rect x="520" y="340" width="220" height="130" rx="10" fill="#4ade80" opacity="0.65" />
+            <rect x="330" y="290" width="120" height="80" rx="8" fill="#4ade80" opacity="0.55" />
+
+            <!-- Parking Areas (Dark Grey from map legend) -->
+            <rect x="730" y="340" width="110" height="65" rx="6" fill="#475569" />
+            <text x="785" y="377" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="bold">Main Gate Parking</text>
+
+            <rect x="260" y="210" width="75" height="40" rx="4" fill="#475569" />
+            <text x="297" y="234" font-size="10" fill="#ffffff" text-anchor="middle">Central Parking</text>
+
+            <!-- Campus Main Road Backbone (Black dashed line from map legend) -->
+            <line x1="780" y1="450" x2="540" y2="370" stroke="#1e293b" stroke-width="10" />
+            <line x1="540" y1="370" x2="380" y2="230" stroke="#1e293b" stroke-width="10" />
+            <line x1="380" y1="230" x2="250" y2="140" stroke="#1e293b" stroke-width="10" />
+            <line x1="250" y1="140" x2="90" y2="90" stroke="#1e293b" stroke-width="10" />
+            <line x1="780" y1="450" x2="90" y2="90" stroke="#ffffff" stroke-width="2" stroke-dasharray="8,6" opacity="0.7" />
+
+            <!-- Bus Route Paths -->
+            <!-- R1: Orange -->
+            <path id="path-R1" class="route-path" d="M 780 440 L 620 400 L 540 370 L 450 295 L 380 230 L 310 175 L 250 140 L 160 110 L 90 95" fill="none" stroke="#ea580c" stroke-width="4" stroke-linecap="round" />
+            <!-- R2: Blue -->
+            <path id="path-R2" class="route-path" d="M 500 320 L 450 295 L 420 250 L 430 190 L 380 185 L 340 205 L 380 230 L 500 320" fill="none" stroke="#2563eb" stroke-width="4" stroke-dasharray="6,4" />
+            <!-- R3: Green -->
+            <path id="path-R3" class="route-path" d="M 285 155 L 310 175 L 365 215 L 415 245 L 540 370 L 780 440" fill="none" stroke="#16a34a" stroke-width="4" />
+            <!-- R4: Purple -->
+            <path id="path-R4" class="route-path" d="M 215 70 L 250 140 L 90 95 L 150 130 L 310 175 L 380 230 L 450 295" fill="none" stroke="#9333ea" stroke-width="4" stroke-dasharray="10,4" />
+
+            <!-- Clickable Campus Block Nodes -->
+            <g class="svg-stop" data-block="Main Gate">
+              <circle cx="780" cy="440" r="13" fill="#0f172a" stroke="#ffffff" stroke-width="2" />
+              <text x="780" y="472" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">Main Gate</text>
+            </g>
+
+            <g class="svg-stop" data-block="1-2">
+              <circle cx="620" cy="400" r="12" fill="#f97316" stroke="#ffffff" stroke-width="2" />
+              <text x="620" y="427" font-size="10" font-weight="bold" text-anchor="middle" fill="#0f172a">1, 2 (Fashion / Aud.)</text>
+            </g>
+
+            <g class="svg-stop" data-block="3-8">
+              <circle cx="540" cy="370" r="12" fill="#f97316" stroke="#ffffff" stroke-width="2" />
+              <text x="540" y="397" font-size="10" font-weight="bold" text-anchor="middle" fill="#0f172a">3-8 (Pharm/Arch/Physio)</text>
+            </g>
+
+            <g class="svg-stop" data-block="9-12">
+              <circle cx="500" cy="320" r="11" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+              <text x="565" y="324" font-size="10" font-weight="bold" fill="#1e3a8a">9-12 Girls Hostel</text>
+            </g>
+
+            <g class="svg-stop" data-block="13-15">
+              <circle cx="450" cy="295" r="12" fill="#f97316" stroke="#ffffff" stroke-width="2" />
+              <text x="385" y="315" font-size="10" font-weight="bold" fill="#0f172a">13-15 (Business / HM)</text>
+            </g>
+
+            <g class="svg-stop" data-block="18-21">
+              <circle cx="430" cy="190" r="11" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+              <text x="450" y="185" font-size="10" font-weight="bold" fill="#1e3a8a">18-21 (Edu/Law/GH21)</text>
+            </g>
+
+            <g class="svg-stop" data-block="25-28">
+              <circle cx="340" cy="205" r="11" fill="#16a34a" stroke="#ffffff" stroke-width="2" />
+              <text x="275" y="198" font-size="10" font-weight="bold" fill="#0f172a">25-28 (Agri/Bio)</text>
+            </g>
+
+            <g class="svg-stop" data-block="29-38">
+              <circle cx="380" cy="230" r="14" fill="#dc2626" stroke="#ffffff" stroke-width="2" />
+              <text x="380" y="258" font-size="10" font-weight="bold" text-anchor="middle" fill="#7f1d1d">29-38 (Admin / CSE / ECE)</text>
+            </g>
+
+            <g class="svg-stop" data-block="41-47">
+              <circle cx="310" cy="175" r="12" fill="#16a34a" stroke="#ffffff" stroke-width="2" />
+              <text x="310" y="155" font-size="10" font-weight="bold" text-anchor="middle" fill="#0f172a">41-47 (Apts &amp; Indoor)</text>
+            </g>
+
+            <g class="svg-stop" data-block="45-52">
+              <circle cx="215" cy="70" r="12" fill="#9333ea" stroke="#ffffff" stroke-width="2" />
+              <text x="215" y="48" font-size="10" font-weight="bold" text-anchor="middle" fill="#581c87">45, 48-52 Boys Hostel</text>
+            </g>
+
+            <g class="svg-stop" data-block="56-58">
+              <circle cx="90" cy="95" r="13" fill="#ea580c" stroke="#ffffff" stroke-width="2" />
+              <text x="105" y="128" font-size="10" font-weight="bold" text-anchor="middle" fill="#0f172a">56-58 (Mech / Poly / Lab)</text>
+            </g>
+
+            <!-- Live Moving Campus Shuttles  -->
+            <g id="live-bus-R1">
+              <rect x="610" y="388" width="22" height="14" rx="4" fill="#ea580c" stroke="#ffffff" stroke-width="2" />
+              <text x="621" y="398" font-size="8" font-weight="bold" text-anchor="middle" fill="#ffffff">B1</text>
+            </g>
+            <g id="live-bus-R2">
+              <rect x="440" y="285" width="22" height="14" rx="4" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+              <text x="451" y="295" font-size="8" font-weight="bold" text-anchor="middle" fill="#ffffff">B2</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="stop-info-box" id="stop-info-panel">
+          <strong>Selected Stop:</strong> Click any colored circle on the SVG map above to inspect its buildings, residential hostels, and serving bus routes.
+        </div>
+
+        <figure>
+          <img src="campus-map.jpg" alt="Official Lovely Professional University Campus Map showing Blocks 1 to 58">
+          <figcaption>Fig. 1 &mdash; Reference LPU Campus Map (Education, Administrative, and Residential Blocks 1&ndash;58).</figcaption>
+        </figure>
+      </section>
+
+      <!-- Right Column: Semantic <aside> with Map Legend & Guidelines -->
+      <aside>
+        <div class="section-title">
+          <h3>Campus Map Legend &amp; Rules</h3>
+        </div>
+        <p><small>Based on the official LPU campus map:</small></p>
+
+        <dl class="legend-list">
+          <dt>Green Zone (Garden / Ground)</dt>
+          <dd>Open lawns and sports grounds; buses do not enter.</dd>
+          <dt>Black Dashed Line (Road)</dt>
+          <dd>Primary internal campus shuttle bus corridor.</dd>
+          <dt>Pink / Tan Zone (Pedestrian)</dt>
+          <dd>Walkways between academic blocks (no motor vehicles).</dd>
+          <dt>Dark Grey Zone (Parking Area)</dt>
+          <dd>Main Gate &amp; Central Bus Layover / Parking Bays.</dd>
+        </dl>
+
+        <hr style="margin: 16px 0; border: 0; border-top: 1px solid #e2e8f0;">
+
+        <h4>Boarding Guidelines</h4>
+        <ol class="clean-list">
+          <li>Keep your LPU ID card ready before boarding.</li>
+          <li>Board and alight only at marked block shuttle bays.</li>
+          <li>Allow faculty and differently-abled riders to board first.</li>
+          <li>Use pedestrian walkways when crossing between blocks 13&ndash;38.</li>
+        </ol>
+
+        <blockquote>
+          <q>Transforming Education Transforming India</q> &mdash; <cite>Lovely Professional University</cite>
+        </blockquote>
+      </aside>
+    </div>
+
+    <section id="routes-section">
+      <div class="section-title">
+        <h2>Internal Campus Bus Routes</h2>
+        <span class="badge">Inside Campus Only</span>
+      </div>
+      <div class="routes-grid" id="routes-container">
+        <!-- Populated dynamically by JavaScript using Array.map() / forEach() -->
+      </div>
+    </section>
+
+    <section id="directory-section">
+      <div class="section-title">
+        <h2>Campus Block &amp; Department Finder</h2>
+        <span class="badge" id="block-count-badge">All Blocks</span>
+      </div>
+      <div class="form-group">
+        <label for="block-search">Search by Block Number or Department (e.g., <em>34</em>, <em>Computer</em>, <em>Hostel</em>, <em>Admission</em>):</label>
+        <input type="text" id="block-search" class="search-input" placeholder="Type block number or department name...">
+      </div>
+      <div class="filter-bar" id="zone-filter-bar">
+        <button type="button" class="btn active" data-zone="ALL">All Zones</button>
+        <button type="button" class="btn" data-zone="Education">Education</button>
+        <button type="button" class="btn" data-zone="Administrative">Administrative</button>
+        <button type="button" class="btn" data-zone="Residential">Residential</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption>LPU Campus Blocks &amp; Assigned Bus Routes</caption>
+          <thead>
+            <tr>
+              <th>Block(s)</th>
+              <th>Department / Facility</th>
+              <th>Zone</th>
+              <th>Serving Bus Routes</th>
+            </tr>
+          </thead>
+          <tbody id="directory-tbody">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="schedule-section">
+      <div class="section-title">
+        <h2>Daily Shuttle Timetable</h2>
+        <span class="badge">Mon &ndash; Sun</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption>Internal Campus Bus Frequency &amp; Operating Hours</caption>
+          <thead>
+            <tr>
+              <th rowspan="2">Route ID</th>
+              <th rowspan="2">Corridor</th>
+              <th colspan="2">Operating Hours</th>
+              <th rowspan="2">Frequency</th>
+              <th rowspan="2">Avg. Loop Time</th>
+            </tr>
+            <tr>
+              <th>First Bus</th>
+              <th>Last Bus</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>R1</strong></td>
+              <td>Main Gate &harr; Engineering (Blocks 56&ndash;58)</td>
+              <td>07:30 AM</td>
+              <td>09:30 PM</td>
+              <td>Every 20 mins</td>
+              <td>22 mins</td>
+            </tr>
+            <tr>
+              <td><strong>R2</strong></td>
+              <td>Girls Hostel (9&ndash;12, 21) &amp; Academic Loop</td>
+              <td>07:45 AM</td>
+              <td>09:00 PM</td>
+              <td>Every 20 mins</td>
+              <td>16 mins</td>
+            </tr>
+            <tr>
+              <td><strong>R3</strong></td>
+              <td>Apartments (41&ndash;44) &amp; Admin (29&ndash;32)</td>
+              <td>08:00 AM</td>
+              <td>08:30 PM</td>
+              <td>Every 20 mins</td>
+              <td>18 mins</td>
+            </tr>
+            <tr>
+              <td><strong>R4</strong></td>
+              <td>Boys Hostel (45, 48&ndash;52) &amp; Polytechnic</td>
+              <td>08:15 AM</td>
+              <td>10:00 PM</td>
+              <td>Every 20 mins</td>
+              <td>20 mins</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="4">Total Active Fleet: 12 Electric &amp; CNG Campus Shuttles</td>
+              <td colspan="2">Fare: &#8377;10 for everyone (Student / Faculty / Visitor)</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <div class="layout-grid">
+      <section id="planner-section">
+        <div class="section-title">
+          <h2>Fare &amp; ETA Estimator</h2>
+        </div>
+        <p>Pick your pickup and drop-off blocks to check fare &amp; ETA.</p>
+        <div class="swap-row">
+          <button type="button" class="btn" id="swap-stops-btn">&#8645; Swap Pickup &amp; Drop</button>
+        </div>
+        <div class="form-group">
+          <label for="origin-stop">Origin Stop:</label>
+          <select id="origin-stop"></select>
+        </div>
+        <div class="form-group">
+          <label for="dest-stop">Destination Stop:</label>
+          <select id="dest-stop"></select>
+        </div>
+        <div class="form-group">
+          <label>Rider Category:</label>
+          <div class="radio-row">
+            <label><input type="radio" name="calcRole" value="student" checked> LPU Student (&#8377;10/trip)</label>
+            <label><input type="radio" name="calcRole" value="faculty"> LPU Faculty (&#8377;10/trip)</label>
+            <label><input type="radio" name="calcRole" value="visitor"> Campus Visitor (&#8377;10/trip)</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="seat-count">Seats Needed (1&ndash;4):</label>
+          <input type="number" id="seat-count" min="1" max="4" value="1">
+        </div>
+        <div class="filter-bar" style="margin-bottom: 0;">
+          <button type="button" class="btn" id="calc-trip-btn">Calculate Campus Trip</button>
+        </div>
+        <div id="trip-result" class="feedback-banner"></div>
+
+        <div id="pay-panel" class="pay-panel">
+          <div class="pay-total" id="pay-total"></div>
+          <label>Payment Method:</label>
+          <div class="pay-methods" id="pay-methods">
+            <label><input type="radio" name="payMethod" value="upi" checked> &#128241; UPI</label>
+            <label><input type="radio" name="payMethod" value="card"> &#128179; Card</label>
+            <label><input type="radio" name="payMethod" value="wallet"> &#128092; Campus Wallet</label>
+            <label><input type="radio" name="payMethod" value="cash"> &#128181; Cash on Boarding</label>
+          </div>
+          <div class="pay-fields show" id="pay-upi">
+            <label for="upi-id">UPI ID:</label>
+            <input type="text" id="upi-id" placeholder="name@upi" autocomplete="off">
+          </div>
+          <div class="pay-fields" id="pay-card">
+            <label for="card-no">Card Number:</label>
+            <input type="text" id="card-no" inputmode="numeric" maxlength="19" placeholder="1234 5678 9012 3456" autocomplete="off">
+            <div class="pay-row">
+              <div><label for="card-exp">Expiry (MM/YY):</label><input type="text" id="card-exp" maxlength="5" placeholder="08/28" autocomplete="off"></div>
+              <div><label for="card-cvv">CVV:</label><input type="text" id="card-cvv" inputmode="numeric" maxlength="3" placeholder="123" autocomplete="off"></div>
+            </div>
+          </div>
+          <div class="pay-fields" id="pay-wallet"><p>The fare will be deducted from your LPU Campus Wallet (demo balance: &#8377;250).</p></div>
+          <div class="pay-fields" id="pay-cash"><p>Pay the driver in exact change when you board. Your seat is held for 10 minutes.</p></div>
+          <button type="button" class="btn btn-primary" id="pay-btn">Pay Now</button>
+          <div id="pay-result" class="feedback-banner"></div>
+          <p class="pay-note">Demo only: no real payment is processed and nothing you enter is stored or sent.</p>
+        </div>
+      </section>
+
+      <section id="pass-section">
+        <div class="section-title">
+          <h2>Campus Bus Pass &amp; Feedback Form</h2>
+        </div>
+        <form id="transport-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="full-name">Full Name:</label>
+              <input type="text" id="full-name" name="fullName" maxlength="50" required placeholder="e.g., Aman Kumar">
+            </div>
+            <div class="form-group">
+              <label for="reg-id">LPU Reg. No. / ID:</label>
+              <input type="text" id="reg-id" name="regId" maxlength="12" required placeholder="e.g., 12304567">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="user-email">University Email:</label>
+              <input type="email" id="user-email" name="email" required placeholder="name@lpu.in">
+            </div>
+            <div class="form-group">
+              <label for="trips-per-day">Daily Campus Trips (1&ndash;10):</label>
+              <input type="number" id="trips-per-day" name="trips" min="1" max="10" value="2" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Role:</label>
+            <div class="radio-row">
+              <label><input type="radio" name="riderRole" value="Student" checked> Student</label>
+              <label><input type="radio" name="riderRole" value="Faculty"> Faculty</label>
+              <label><input type="radio" name="riderRole" value="Staff"> Staff</label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="preferred-route">Primary Route:</label>
+            <select id="preferred-route" name="preferredRoute" required>
+              <option value="">--Choose a Route--</option>
+              <option value="R1">R1 - Main Gate &harr; Engineering (56-58)</option>
+              <option value="R2">R2 - Girls Hostel &amp; Academic Loop</option>
+              <option value="R3">R3 - Apartments &amp; Admin Shuttle</option>
+              <option value="R4">R4 - Boys Hostel &amp; Polytechnic</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="comments">Suggestions / Stop Request:</label>
+            <textarea id="comments" name="comments" rows="3" cols="40" placeholder="Share feedback about bus timing or stops..."></textarea>
+          </div>
+
+          <div class="checkbox-row">
+            <label><input type="checkbox" id="agree-terms" required checked> I confirm I will carry my LPU ID while riding campus buses.</label>
+          </div>
+
+          <div class="filter-bar" style="margin-top: 10px; margin-bottom: 0;">
+            <button type="submit" class="btn btn-primary">Submit Request</button>
+            <button type="reset" class="btn">Reset Form</button>
+          </div>
+          <div id="form-status" class="feedback-banner"></div>
+        </form>
+      </section>
+    </div>
+
+  </main>
+
+  <footer>
+    <p><strong>Lovely Professional University (LPU)</strong> &mdash; Campus Transport Information System</p>
+    <address style="font-style: normal; margin-top: 6px;">
+      Transport Desk, Block 29 (Administrative) &bull;
+      Email: <a href="mailto:transport@lpu.in">transport@lpu.in</a> &bull;
+      Helpline: <a href="tel:+911824404404">+91-1824-404404</a>
+    </address>
+    <p style="margin-top: 8px; font-size: 0.8rem; color: #94a3b8;">&copy; 2026 LPU Campus Shuttle Portal &bull; Built with HTML5, CSS3 &amp; JavaScript</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
